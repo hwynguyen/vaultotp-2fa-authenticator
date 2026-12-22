@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultOTP — Quản lý mã xác thực 2FA</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <circle cx="12" cy="10" r="2"/>
+            <path d="M12 12v4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">VaultOTP</h1>
+          <span class="brand-subtitle" id="accountCountLabel">Ngoại tuyến • Bảo mật</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnScanCurrentTab" title="Quét nhanh mã QR trên tab hiện tại" aria-label="Quét nhanh mã QR trên tab hiện tại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <rect x="7" y="7" width="4" height="4" rx="0.5"/>
+            <rect x="13" y="7" width="4" height="4" rx="0.5"/>
+            <rect x="7" y="13" width="4" height="4" rx="0.5"/>
+            <path d="M13 13h4v4h-4z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnCropQr" title="Kéo chuột khoanh vùng quét QR trên trang web" aria-label="Khoanh vùng quét QR trên màn hình">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
+            <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnToggleHide" title="Ẩn/Hiện mã số (chống nhìn trộm khi chia sẻ màn hình)" aria-label="Ẩn hoặc hiện mã số">
+          <svg id="iconEyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="iconEyeOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+            <line x1="2" y1="2" x2="22" y2="22"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn hidden" id="btnQuickLock" title="Khóa kho mã ngay lập tức" aria-label="Khóa kho mã ngay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnOpenSettings" title="Cài đặt, Sao lưu & Bảo mật" aria-label="Cài đặt, Sao lưu và Bảo mật">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="primary-add-btn" id="btnOpenAdd" title="Thêm tài khoản 2FA mới" aria-label="Thêm tài khoản 2FA mới">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Thêm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Locked Vault Screen -->
+    <section class="lock-screen hidden" id="lockScreen" aria-labelledby="lockScreenTitle">
+      <div class="lock-card">
+        <div class="lock-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            <circle cx="12" cy="16" r="1.2"/>
+          </svg>
+        </div>
+        <h2 id="lockScreenTitle">Kho mã được bảo vệ AES-256</h2>
+        <p class="lock-desc">Nhập mật khẩu chính để giải mã danh sách xác thực 2 lớp của bạn.</p>
+
+        <form id="unlockForm" class="stack-form" autocomplete="off">
+          <div class="field-group">
+            <label for="unlockPasswordInput" class="sr-only">Mật khẩu chính</label>
+            <input type="password" id="unlockPasswordInput" class="text-input center-input" placeholder="Nhập mật khẩu chính..." required>
+          </div>
+          <p class="field-error hidden" id="unlockError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Mở khóa kho mã</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Unlocked Content -->
+    <main class="main-view" id="mainView">
+      <!-- Search & Quick Filter Bar -->
+      <div class="search-bar-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <label for="searchInput" class="sr-only">Tìm kiếm tài khoản</label>
+          <input type="search" id="searchInput" class="search-input" placeholder="Tìm dịch vụ, email (Ctrl+F) hoặc dán ảnh QR (Ctrl+V)..." autocomplete="off">
+          <button type="button" class="clear-search-btn hidden" id="btnClearSearch" aria-label="Xóa từ khóa tìm kiếm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <section class="empty-state hidden" id="emptyState">
+        <div class="empty-visual" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h2>Chưa có mã xác thực nào</h2>
+        <p>Quét mã QR trực tiếp trên trang web, dán ảnh chụp màn hình (<strong>Ctrl+V</strong>) hoặc chuyển toàn bộ mã từ Google Authenticator điện thoại sang máy tính.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" id="btnEmptyScanTab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <rect x="8" y="8" width="8" height="8" rx="1"/>
+            </svg>
+            <span>Quét QR trang hiện tại</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnEmptyManual">
+            <span>Nhập mã / Chuyển từ điện thoại</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- No Search Results -->
+      <div class="no-results hidden" id="noSearchResults">
+        <p>Không tìm thấy tài khoản nào khớp với <strong id="noResultsQuery"></strong>.</p>
+      </div>
+
+      <!-- Account Cards List -->
+      <div class="accounts-list" id="accountsList" role="list"></div>
+    </main>
+
+    <!-- Modal: Add / Edit Account -->
+    <div class="modal-backdrop hidden" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="addModalTitle">Thêm mã xác thực 2FA</h2>
+          <button type="button" class="icon-btn" data-close-modal="addModal" aria-label="Đóng cửa sổ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tabs inside Add Modal -->
+        <div class="tabs-nav" id="addTabsNav" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tabQr" role="tab" aria-selected="true">Quét ảnh QR</button>
+          <button type="button" class="tab-btn" data-tab="tabManual" role="tab" aria-selected="false">Nhập mã khóa</button>
+          <button type="button" class="tab-btn" data-tab="tabMigrate" role="tab" aria-selected="false">Điện thoại ↔ PC</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tab 1: QR Scan / Paste / Upload -->
+          <div class="tab-pane active" id="tabQr">
+            <div class="quick-scan-grid">
+              <button type="button" class="scan-card-btn" id="btnModalScanTab">
+                <div class="scan-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                    <rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/>
+                  </svg>
+                </div>
+                <div class="scan-card-text">
+                  <strong>Quét tab hiện tại</strong>
+                  <span>Tự tìm mã QR trên trang web đang mở</span>
+                </div>
+              </button>
+
+              <button type="button" class="scan-card-btn" id="btnModalCropTab">
+                <div class="scan-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+                  </svg>
+                </div>
+                <div class="scan-card-text">
+                  <strong>Khoanh vùng QR</strong>
+                  <span>Kéo chuột chọn đúng ô mã QR trên màn hình</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="dropzone" id="qrDropzone" tabindex="0" role="button" aria-label="Khu vực dán ảnh Ctrl+V hoặc chọn file ảnh QR">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="m21 15-5-5L5 21"/>
+              </svg>
+              <p class="dropzone-title">Dán ảnh chụp màn hình (<strong>Ctrl + V</strong>) hoặc kéo thả ảnh QR vào đây</p>
+              <p class="dropzone-hint">Mẹo: Nhấn <code>Win + Shift + S</code> chụp mã QR rồi bấm <code>Ctrl + V</code>, hoặc dùng Webcam soi màn hình điện thoại</p>
+              <div class="btn-row-center">
+                <button type="button" class="btn btn-primary btn-sm" id="btnOpenWebcamQr">Quét bằng Webcam</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnPickQrFile">Chọn file ảnh từ máy</button>
+              </div>
+              <input type="file" id="qrFileInput" class="hidden" accept="image/*">
+            </div>
+          </div>
+
+          <!-- Tab 2: Manual Form (Also used for Editing) -->
+          <div class="tab-pane" id="tabManual">
+            <form id="manualForm" class="stack-form" autocomplete="off">
+              <input type="hidden" id="editAccountId" value="">
+              <div class="field-group">
+                <label for="inputIssuer">Tên dịch vụ / Ứng dụng <span class="req">*</span></label>
+                <input type="text" id="inputIssuer" class="text-input" placeholder="Ví dụ: GitHub, Google, Facebook, Binance..." required>
+              </div>
+
+              <div class="field-group">
+                <label for="inputAccountName">Tài khoản / Email (tùy chọn)</label>
+                <input type="text" id="inputAccountName" class="text-input" placeholder="Ví dụ: nguyen.van.a@gmail.com">
+              </div>
+
+              <div class="field-group" id="secretFieldGroup">
+                <label for="inputSecret">Mã khóa bí mật (Secret Key - Base32) <span class="req">*</span></label>
+                <div class="input-with-btn">
+                  <input type="password" id="inputSecret" class="text-input mono-input" placeholder="Ví dụ: JBSWY3DPEHPK3PXP" required>
+                  <button type="button" class="icon-btn" id="btnToggleSecretVis" title="Hiện/Ẩn mã khóa" aria-label="Hiện hoặc ẩn mã khóa bí mật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+                <span class="field-hint">Khoảng trắng và dấu gạch ngang sẽ được tự động chuẩn hóa.</span>
+              </div>
+
+              <details class="advanced-box" id="advancedOptions">
+                <summary>Tùy chọn nâng cao (TOTP / Số chữ số / Chu kỳ / SHA)</summary>
+                <div class="advanced-grid">
+                  <div class="field-group">
+                    <label for="inputOtpType">Loại mã</label>
+                    <select id="inputOtpType" class="select-input">
+                      <option value="totp">TOTP (Theo thời gian)</option>
+                      <option value="hotp">HOTP (Theo lượt đếm)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="inputDigits">Độ dài mã</label>
+                    <select id="inputDigits" class="select-input">
+                      <option value="6">6 chữ số (Chuẩn)</option>
+                      <option value="8">8 chữ số</option>
+                      <option value="7">7 chữ số</option>
+                    </select>
+                  </div>
+                  <div class="field-group" id="periodFieldWrap">
+                    <label for="inputPeriod">Chu kỳ (giây)</label>
+                    <input type="number" id="inputPeriod" class="text-input" value="30" min="5" max="300">
+                  </div>
+                  <div class="field-group hidden" id="counterFieldWrap">
+                    <label for="inputCounter">Bộ đếm (Counter)</label>
+                    <input type="number" id="inputCounter" class="text-input" value="0" min="0">
+                  </div>
+                  <div class="field-group">
+                    <label for="inputAlgorithm">Thuật toán</label>
+                    <select id="inputAlgorithm" class="select-input">
+                      <option value="SHA-1">SHA-1 (Mặc định)</option>
+                      <option value="SHA-256">SHA-256</option>
+                      <option value="SHA-512">SHA-512</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+
+              <p class="field-error hidden" id="manualFormError" role="alert"></p>
+
+              <div class="modal-footer-btns">
+                <button type="button" class="btn btn-secondary" data-close-modal="addModal">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveManual">Lưu tài khoản</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tab 3: Phone Migration / Bulk URI -->
+          <div class="tab-pane" id="tabMigrate">
+            <div class="quick-scan-grid">
+              <button type="button" class="scan-card-btn" id="btnMigrateWebcam">
+                <div class="scan-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                  </svg>
+                </div>
+                <div class="scan-card-text">
+                  <strong>Điện thoại → Máy tính</strong>
+                  <span>Mở Webcam soi mã QR Xuất tài khoản từ điện thoại</span>
+                </div>
+              </button>
+
+              <button type="button" class="scan-card-btn" id="btnOpenPhoneExport">
+                <div class="scan-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                  </svg>
+                </div>
+                <div class="scan-card-text">
+                  <strong>Máy tính → Điện thoại</strong>
+                  <span>Tạo 1 mã QR để Google Authenticator quét nhận mã mới</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="guide-banner">
+              <strong>Cách dùng song song với Google Authenticator điện thoại:</strong>
+              <ol class="guide-steps">
+                <li><strong>Đưa mã từ Điện thoại sang PC:</strong> Mở Google Authenticator → bấm dấu <strong>☰ (góc trên bên trái)</strong> → <strong>Chuyển mã</strong> (<em>Transfer codes</em>) → <strong>Xuất mã</strong> (<em>Export codes</em>) → bấm nút <em>Điện thoại → Máy tính</em> ở trên để soi bằng Webcam (hoặc dán ảnh <code>Ctrl+V</code>).</li>
+                <li><strong>Đưa mã mới từ PC sang Điện thoại:</strong> Bấm nút <em>Máy tính → Điện thoại</em> ở trên (hoặc biểu tượng QR trên từng thẻ tài khoản) rồi dùng Google Authenticator quét lên màn hình.</li>
+              </ol>
+            </div>
+
+            <form id="uriImportForm" class="stack-form">
+              <div class="field-group">
+                <label for="uriTextarea">Hoặc dán đường dẫn <code>otpauth://</code> / <code>otpauth-migration://</code>:</label>
+                <textarea id="uriTextarea" class="textarea-input mono-input" rows="3" placeholder="otpauth://totp/GitHub:user@gmail.com?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"></textarea>
+              </div>
+              <p class="field-error hidden" id="uriImportError" role="alert"></p>
+              <button type="submit" class="btn btn-primary btn-block">Nhập danh sách mã</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Show Account QR Code -->
+    <div class="modal-backdrop hidden" id="qrViewModal" role="dialog" aria-modal="true" aria-labelledby="qrViewTitle">
+      <div class="modal-sheet modal-compact">
+        <div class="modal-header">
+          <h2 id="qrViewTitle">Mã QR tài khoản</h2>
+          <button type="button" class="icon-btn" data-close-modal="qrViewModal" aria-label="Đóng cửa sổ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body center-body">
+          <p class="qr-account-subtitle" id="qrViewSubtitle"></p>
+          <div class="qr-svg-box" id="qrSvgContainer"></div>
+          <p class="field-hint">Quét mã này bằng ứng dụng xác thực khác nếu bạn muốn sao chép sang thiết bị dự phòng.</p>
+          <button type="button" class="btn btn-secondary btn-block" id="btnCopyOtpUri">Sao chép đường dẫn otpauth://</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Delete Confirmation -->
+    <div class="modal-backdrop hidden" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-sheet modal-compact">
+        <div class="modal-header">
+          <h2 id="deleteModalTitle">Xóa mã xác thực 2FA?</h2>
+          <button type="button" class="icon-btn" data-close-modal="deleteModal" aria-label="Đóng cửa sổ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-text">Bạn sắp xóa mã 2FA của <strong id="deleteAccountLabel"></strong>.</p>
+          <div class="warning-callout">
+            Hãy chắc chắn bạn đã tắt 2FA trên trang web đó hoặc đã lưu file sao lưu, nếu không bạn có thể bị khóa đăng nhập tài khoản.
+          </div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn btn-secondary" data-close-modal="deleteModal">Giữ lại</button>
+            <button type="button" class="btn btn-danger" id="btnConfirmDelete">Xóa vĩnh viễn</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Settings, Security & Backup -->
+    <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="settingsModalTitle">Cài đặt, Bảo mật & Sao lưu</h2>
+          <button type="button" class="icon-btn" data-close-modal="settingsModal" aria-label="Đóng cài đặt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body settings-sections">
+          <!-- Display & Window -->
+          <section class="settings-card">
+            <h3>Giao diện & Tiện ích</h3>
+            <div class="setting-row">
+              <div>
+                <strong>Chế độ màu</strong>
+                <div class="field-hint">Tự động theo hệ thống hoặc cố định</div>
+              </div>
+              <select id="selectTheme" class="select-input select-compact" aria-label="Chọn chế độ màu">
+                <option value="auto">Tự động</option>
+                <option value="dark">Tối (Vault)</option>
+                <option value="light">Sáng</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Mở rộng toàn trang</strong>
+                <div class="field-hint">Quản lý & tải file thoải mái trong tab riêng</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnOpenFullTab">Mở tab lớn</button>
+            </div>
+          </section>
+
+          <!-- Master Password AES-256 -->
+          <section class="settings-card">
+            <div class="section-head-inline">
+              <h3>Khóa mật khẩu chính (AES-256)</h3>
+              <span class="status-pill" id="encryptionStatusPill">Chưa bật</span>
+            </div>
+            <p class="field-hint">Mã hóa toàn bộ khóa bí mật trên ổ cứng bằng chuẩn AES-256-GCM & PBKDF2.</p>
+
+            <!-- Enable / Change Password Form -->
+            <form id="masterPassForm" class="stack-form compact-gap">
+              <div class="field-group" id="newPassFields">
+                <label for="masterPassInput" id="masterPassLabel">Đặt mật khẩu bảo vệ mới</label>
+                <input type="password" id="masterPassInput" class="text-input" placeholder="Tối thiểu 4 ký tự..." minlength="4">
+              </div>
+              <div class="field-group" id="autoLockGroup">
+                <label for="selectAutoLock">Tự động khóa lại sau</label>
+                <select id="selectAutoLock" class="select-input">
+                  <option value="15">15 phút</option>
+                  <option value="30" selected>30 phút</option>
+                  <option value="60">1 giờ</option>
+                  <option value="-1">Khi đóng hoàn toàn Chrome</option>
+                </select>
+              </div>
+              <p class="field-error hidden" id="masterPassError" role="alert"></p>
+              <div class="btn-row-wrap">
+                <button type="submit" class="btn btn-primary btn-sm" id="btnSaveMasterPass">Bật mã hóa mật khẩu</button>
+                <button type="button" class="btn btn-danger-outline btn-sm hidden" id="btnDisableMasterPass">Tắt mật khẩu khóa</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Backup & Restore -->
+          <section class="settings-card">
+            <h3>Sao lưu & Khôi phục dữ liệu</h3>
+            <p class="field-hint">Lưu file sao lưu mã hóa ra máy tính hoặc Google Drive để không bao giờ mất mã 2FA khi cài lại máy.</p>
+
+            <div class="stack-form compact-gap">
+              <div class="field-group">
+                <label for="backupPassInput">Mật khẩu mã hóa file sao lưu</label>
+                <div class="input-with-btn">
+                  <input type="password" id="backupPassInput" class="text-input" placeholder="Nhập mật khẩu bảo vệ file sao lưu...">
+                  <button type="button" class="btn btn-primary btn-sm nowrap" id="btnExportEncrypted">Xuất file mã hóa</button>
+                </div>
+              </div>
+
+              <div class="divider-line"></div>
+
+              <div class="btn-row-wrap">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnSettingsPhoneExport">Xuất QR sang Điện thoại</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnImportBackupFile">Khôi phục từ file</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportPlainTxt">Xuất URI (.txt)</button>
+                <input type="file" id="backupFileInput" class="hidden" accept=".json,.txt">
+              </div>
+
+              <!-- Prompt when importing an encrypted backup -->
+              <div class="decrypt-import-box hidden" id="decryptImportBox">
+                <label for="importDecryptPass">File sao lưu này được mã hóa. Nhập mật khẩu để giải mã:</label>
+                <div class="input-with-btn">
+                  <input type="password" id="importDecryptPass" class="text-input" placeholder="Mật khẩu file sao lưu...">
+                  <button type="button" class="btn btn-primary btn-sm nowrap" id="btnConfirmDecryptImport">Giải mã</button>
+                </div>
+              </div>
+
+              <p class="field-error hidden" id="backupError" role="alert"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Live Webcam QR Scanner -->
+    <div class="modal-backdrop hidden" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+      <div class="modal-sheet modal-compact">
+        <div class="modal-header">
+          <h2 id="cameraModalTitle">Quét mã QR bằng Webcam</h2>
+          <button type="button" class="icon-btn" id="btnCloseCameraModal" aria-label="Đóng camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body center-body">
+          <div class="camera-stage">
+            <video id="cameraVideo" class="is-mirrored" autoplay playsinline muted></video>
+            <div class="camera-reticle" aria-hidden="true"></div>
+          </div>
+          <p class="camera-status" id="cameraStatusText">Đưa màn hình mã QR của điện thoại vào giữa khung ngắm...</p>
+          <div class="btn-row-center">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCameraMirror">Lật ngược gương</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnFinishCamera">Đóng Camera</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Export Accounts QR to Phone Authenticator -->
+    <div class="modal-backdrop hidden" id="phoneExportModal" role="dialog" aria-modal="true" aria-labelledby="phoneExportTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="phoneExportTitle">Chuyển mã sang Điện thoại</h2>
+          <button type="button" class="icon-btn" data-close-modal="phoneExportModal" aria-label="Đóng cửa sổ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label for="exportPhoneAppType">Ứng dụng trên điện thoại của bạn:</label>
+            <select id="exportPhoneAppType" class="select-input">
+              <option value="standard" selected>Microsoft Authenticator / Mọi ứng dụng (Từng mã QR chuẩn)</option>
+              <option value="google">Google Authenticator (Gộp nhiều mã vào 1 QR)</option>
+            </select>
+          </div>
+          <div class="export-select-head">
+            <span>Tích chọn tài khoản cần đưa sang điện thoại:</span>
+            <div class="export-select-links">
+              <button type="button" class="text-link-btn" id="btnExportSelectAll">Tất cả</button>
+              <span>•</span>
+              <button type="button" class="text-link-btn" id="btnExportSelectNone">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="export-checklist" id="exportChecklist"></div>
+
+          <div class="export-qr-area">
+            <div class="qr-svg-box qr-box-lg" id="phoneExportQrBox"></div>
+            <div class="export-pager hidden" id="phoneExportPager">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportPrevQr">← Mã trước</button>
+              <span class="pager-label" id="phoneExportBatchLabel">Mã QR 1 / 1</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportNextQr">Mã tiếp →</button>
+            </div>
+            <p class="field-hint">Trên <strong>Microsoft Authenticator</strong>: bấm nút tròn xanh góc dưới phải (hoặc dấu <strong>+</strong> → <em>Tài khoản khác</em>) để quét mã QR này.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Accessible Toast -->
+    <div class="toast-container" aria-live="polite" aria-atomic="true">
+      <div class="toast hidden" id="appToast"></div>
+    </div>
+  </div>
+
+  <script src="../vendor/jsQR.js"></script>
+  <script src="../vendor/qrcode.js"></script>
+  <script src="../core/otp.js"></script>
+  <script src="../core/crypto-vault.js"></script>
+  <script src="../core/qr-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

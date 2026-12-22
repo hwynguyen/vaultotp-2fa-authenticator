@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "VaultOTP - Quản Lý Mã Xác Thực 2FA",
+  "short_name": "VaultOTP",
+  "version": "1.0.0",
+  "description": "Quản lý mã 2FA (TOTP/HOTP) an toàn 100% ngoại tuyến ngay trên Chrome: quét QR trực tiếp trên trang web, tự động điền mã, chuyển mã từ Google Authenticator.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "VaultOTP - Mã xác thực 2FA (Alt+Shift+A)",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+A",
+        "mac": "Alt+Shift+A"
+      },
+      "description": "Mở nhanh bảng mã xác thực VaultOTP"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self';"
+  }
+}
